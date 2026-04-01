@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Florecita.IA — Cómo funciona todo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020617;--card:rgba(15,23,42,.5);--border:rgba(255,255,255,.05);
+  --bh:rgba(59,130,246,.3);--div:rgba(255,255,255,.05);
+  --hi:#FFFFFF;--body:#CBD5E1;--sec:#94A3B8;--muted:#475569;
+  --sh:0 10px 15px -3px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--body);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.65}
+
+.nebula{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.neb1{position:absolute;top:-200px;left:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#1E3A8A,transparent 70%);filter:blur(120px);opacity:.5}
+.neb2{position:absolute;top:40%;right:-200px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,#4C1D95,transparent 70%);filter:blur(120px);opacity:.4}
+.neb3{position:absolute;bottom:-100px;left:30%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,#1E3A8A,transparent 70%);filter:blur(120px);opacity:.25}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
+::-webkit-scrollbar-thumb{background:rgba(59,130,246,.3);border-radius:3px}
+
+/* HEADER */
+.hdr{
+  position:sticky;top:0;z-index:30;
+  background:rgba(2,6,23,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 32px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:16px;font-weight:700;color:var(--hi);line-height:1}
+.brand p{font-size:11px;color:var(--muted);margin-top:2px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nl{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;transition:all .15s;border:1px solid transparent}
+.nl:hover{color:var(--hi);background:rgba(255,255,255,.04);border-color:var(--border)}
+
+/* PAGE */
+.page{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:40px 32px 80px}
+
+/* HERO */
+.hero{text-align:center;padding:52px 20px 40px}
+.hbadge{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1px;color:#93C5FD;padding:4px 14px;border-radius:20px;background:rgba(37,99,235,.1);border:1px solid rgba(59,130,246,.2);margin-bottom:18px}
+.hero h2{font-size:36px;font-weight:700;color:var(--hi);letter-spacing:-.7px;line-height:1.2;margin-bottom:12px}
+.hero h2 span{background:linear-gradient(135deg,#3B82F6,#8B5CF6,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:15px;color:var(--sec);max-width:540px;margin:0 auto;line-height:1.7}
+
+/* SECTION */
+.sec{margin-bottom:48px}
+.slbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.slbl::before{content:"//";opacity:.4;font-family:'JetBrains Mono',monospace}
+.stit{font-size:23px;font-weight:700;color:var(--hi);letter-spacing:-.4px;margin-bottom:6px}
+.sdesc{font-size:14px;color:var(--sec);margin-bottom:22px;max-width:680px;line-height:1.7}
+.anch{padding-top:80px;margin-top:-80px}
+.div{height:1px;background:var(--div);margin:40px 0}
+
+/* CARD */
+.card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh);padding:22px;transition:border-color .2s}
+.card:hover{border-color:var(--bh)}
+
+/* GRID 2 */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+
+/* PASOS */
+.paso{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--div)}
+.paso:last-child{border-bottom:none;padding-bottom:0}
+.pn{width:26px;height:26px;border-radius:50%;background:rgba(37,99,235,.15);border:1px solid rgba(59,130,246,.25);color:#93C5FD;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-family:'JetBrains Mono',monospace}
+.pt{font-size:13px;color:var(--sec);line-height:1.65}
+.pt strong{color:var(--hi)}
+
+/* CAJA DESTACADA */
+.dest{background:rgba(37,99,235,.05);border:1px solid rgba(59,130,246,.13);border-radius:10px;padding:16px 20px;margin:14px 0;font-size:13px;color:var(--sec);line-height:1.7}
+.dest strong{color:var(--hi)}
+
+/* ALERTAS */
+.alt{padding:14px 18px;border-radius:8px;margin:14px 0;display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.65}
+.alt strong{color:var(--hi)}
+.ai{background:rgba(37,99,235,.07);border:1px solid rgba(59,130,246,.18);color:#93C5FD}
+.aw{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.18);color:#FBBF24}
+.ag{background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.18);color:#4ADE80}
+
+/* NOTA RESALTADA */
+.nota{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.18);border-radius:8px;margin:12px 0;font-size:14px;color:#4ADE80;font-weight:600}
+
+/* TABLA */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(2,6,23,.5);white-space:nowrap;font-family:'JetBrains Mono',monospace}
+.tbl th.c{text-align:center}
+.tbl td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--div);vertical-align:middle}
+.tbl td.c{text-align:center}
+.tbl tr:hover td{background:rgba(37,99,235,.04)}
+
+/* BADGE */
+.bdg{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;display:inline-block;letter-spacing:.4px}
+.bb{background:rgba(37,99,235,.12);color:#60A5FA}
+.bg{background:rgba(74,222,128,.1);color:#4ADE80}
+.bw{background:rgba(251,191,36,.1);color:#FBBF24}
+.br{background:rgba(244,63,94,.12);color:#F43F5E}
+.bp{background:rgba(139,92,246,.12);color:#A78BFA}
+.bgr{background:rgba(71,85,109,.2);color:#64748B}
+
+/* TIPO BURBUJA CARDS */
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px}
+.tipo-card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh);padding:16px 18px}
+
+/* LIMITE vs SLIMITE */
+.lsplit{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:640px){.lsplit{grid-template-columns:1fr}}
+.lside{padding:20px}
+.lside-r{border-left:1px solid var(--div)}
+@media(max-width:640px){.lside-r{border-left:none;border-top:1px solid var(--div)}}
+
+/* FLUJO LÍMITE */
+.flujo{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.fstep{flex:1;min-width:140px;padding:14px;text-align:center}
+.farrow{display:flex;align-items:center;padding:0 6px;color:var(--muted);font-size:18px;flex-shrink:0}
+
+/* ESTADOS */
+.estados{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:600px){.estados{grid-template-columns:1fr}}
+.estado{padding:14px 16px;border-radius:8px;border:1px solid;display:flex;gap:10px;align-items:flex-start}
+.epip{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.etit{font-size:13px;font-weight:600;margin-bottom:3px}
+.edesc{font-size:12px;line-height:1.55}
+
+/* CADENA */
+.cadena{display:flex;align-items:stretch;flex-wrap:wrap;gap:0}
+.cs{flex:1;min-width:110px;padding:14px;text-align:center}
+.ca{display:flex;align-items:center;padding:0 5px;color:var(--muted);font-size:17px;flex-shrink:0}
+
+/* REGLAS FINALES */
+.regla-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--div)}
+.regla-item:last-child{border-bottom:none}
+.rdot{width:7px;height:7px;border-radius:50%;background:#3B82F6;flex-shrink:0;margin-top:6px}
+.rtxt{font-size:14px;color:var(--body);line-height:1.6}
+.rtxt strong{color:var(--hi)}
+
+@media(max-width:700px){
+  .page{padding:22px 16px 60px}
+  .hdr{padding:12px 16px}
+  .hero h2{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="nebula"><div class="neb1"></div><div class="neb2"></div><div class="neb3"></div></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="pt" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+        <linearGradient id="pl" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient>
+        <linearGradient id="pr" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#84CC16"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+        <linearGradient id="pbl" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient>
+        <linearGradient id="pbr" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#2563EB"/></linearGradient>
+      </defs>
+      <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pt)" transform="rotate(0,32,32)"/>
+      <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pl)" transform="rotate(-72,32,32)"/>
+      <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pr)" transform="rotate(72,32,32)"/>
+      <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pbl)" transform="rotate(-144,32,32)"/>
+      <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pbr)" transform="rotate(144,32,32)"/>
+    </svg>
+    <div><h1>Florecita.IA</h1><p>Explicado sin tecnicismos · Para cualquier persona</p></div>
+  </div>
+  <nav class="nav">
+    <a class="nl" href="#pub">Publicación</a>
+    <a class="nl" href="#bur">Burbujas</a>
+    <a class="nl" href="#mem">Memes</a>
+    <a class="nl" href="#reg">Reglas</a>
+  </nav>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hbadge">✦ GUÍA COMPLETA DEL SISTEMA</div>
+    <h2>Todo lo que necesitas<br><span>saber para usar esto</span></h2>
+    <p>Sin tecnicismos. Para que cualquier persona, de cualquier edad, pueda entender cómo funciona el sistema y cómo usarlo.</p>
+  </div>
+
+  <!-- ══════ 01 PUBLICACIÓN ══════ -->
+  <div class="anch" id="pub"></div>
+  <div class="sec">
+    <div class="slbl">01 — La publicación automática</div>
+    <div class="stit">¿Cómo publica el sistema?</div>
+    <div class="sdesc">El sistema publica solo, todo el día, sin parar. No necesita que nadie esté pendiente.</div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:14px">¿Por qué son exactamente 288 publicaciones al día?</div>
+      <div class="paso"><div class="pn">1</div><div class="pt"><strong>Un día tiene 1,440 minutos</strong>Son 24 horas, cada una de 60 minutos. 24 × 60 = 1,440 minutos en total.</div></div>
+      <div class="paso"><div class="pn">2</div><div class="pt"><strong>El sistema publica uno cada 5 minutos, sin excepción</strong>No importa la hora, no importa el día — cada 5 minutos sale un meme.</div></div>
+      <div class="paso"><div class="pn">3</div><div class="pt"><strong>1,440 entre 5 da exactamente 288</strong>Eso es todo. Sin más complicación. 288 publicaciones al día, una cada 5 minutos.</div></div>
+    </div>
+
+    <div class="nota"><span>📌</span><div>Cada día se publican exactamente <strong>288 memes — uno cada 5 minutos, las 24 horas.</strong></div></div>
+
+    <div class="g2" style="margin-top:14px">
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px">¿Cómo se reparten los 288 del día?</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.75">Cada burbuja tiene un <strong style="color:#fff">límite diario</strong> — cuántos de los 288 memes del día le toca publicar a ella.<br><br>Si una burbuja tiene límite 25, exactamente 25 de los 288 memes del día serán de esa burbuja.<br><br>La única regla: <strong style="color:#fff">todos los límites juntos deben sumar 288.</strong> Así el día queda cubierto sin huecos.</div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px">¿Cómo se decide cuál burbuja publica más?</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.75">Solo con la cantidad. <strong style="color:#fff">No hay reglas secretas ni configuración manual.</strong><br><br>Quieres que una burbuja tenga más presencia → sube su límite.<br>Quieres que tenga menos → bájalo.<br><br>El sistema hace el resto solo. Si las normales tienen más cantidad, dominan. Si repartes parejo, todo se mezcla. El modo emerge solo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- ══════ 02 BURBUJAS ══════ -->
+  <div class="anch" id="bur"></div>
+  <div class="sec">
+    <div class="slbl">02 — Las burbujas</div>
+    <div class="stit">¿Qué es una burbuja?</div>
+    <div class="sdesc">Una burbuja es un tema con horario. Solo publica durante las horas en que está activa, y solo usa los memes que le pertenecen.</div>
+
+    <div class="dest">
+      Por ejemplo: la burbuja <strong>"Hora de Comida"</strong> solo está activa entre las 12 PM y las 2 PM. Fuera de ese horario, no publica nada.
+    </div>
+
+    <!-- TIPOS -->
+    <div class="tipos">
+      <div class="tipo-card" style="border-top:2px solid #3B82F6">
+        <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#60A5FA;margin-bottom:6px">Normales — 19 burbujas</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.6">Las burbujas del día a día: trabajo, comida, tarde, noche. Son la columna del sistema. Las que más publican.</div>
+      </div>
+      <div class="tipo-card" style="border-top:2px solid #4ADE80">
+        <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#4ADE80;margin-bottom:6px">Completas — 3 burbujas</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.6">Mañana, Tarde y Noche completa. Cubren franjas largas del día como red de seguridad. Si las normales de esa franja se quedan sin memes, las completas siguen.</div>
+      </div>
+      <div class="tipo-card" style="border-top:2px solid #A78BFA">
+        <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#A78BFA;margin-bottom:6px">Especiales — 4 burbujas</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.6">Los saludos: Buenos Días, Buenas Tardes, Buenas Noches y Gallos. Publican solo 2 veces al día a propósito, para que el feed se sienta humano y cálido.</div>
+      </div>
+      <div class="tipo-card" style="border-top:2px solid var(--muted)">
+        <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Excluidas — 2 burbujas</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.6">Burbuja Dorada y Burbuja General. No entran al control principal del sistema. Se manejan aparte.</div>
+      </div>
+    </div>
+
+    <!-- LÍMITE VS S.LÍMITE -->
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--div)">
+        <div style="font-size:15px;font-weight:700;color:#fff">¿Qué es el Límite y qué es el S.Límite?</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">No son solo números — son dos tipos distintos de memes. La diferencia entre un meme genérico y uno que se siente justo para ese día.</div>
+      </div>
+
+      <div class="lsplit">
+        <!-- LÍMITE -->
+        <div class="lside">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#3B82F6;flex-shrink:0"></div>
+            <div style="font-size:14px;font-weight:700;color:#fff">Límite</div>
+            <span class="bdg bb">Sin día asignado</span>
+          </div>
+          <div style="font-size:13px;color:var(--sec);line-height:1.75;margin-bottom:14px">
+            Son memes que solo tienen <strong style="color:#fff">burbuja asignada</strong>, pero no tienen un día específico.<br><br>
+            Pueden salir cualquier día: lunes, viernes, domingo — da igual. Son el <strong style="color:#fff">contenido base</strong> de la burbuja. Siempre disponibles.
+          </div>
+          <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.14);border-radius:8px;padding:12px 14px;margin-bottom:12px">
+            <div style="font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#60A5FA;margin-bottom:6px">Ejemplo</div>
+            <div style="font-size:13px;color:var(--sec);line-height:1.6">
+              Burbuja: <strong style="color:#fff">Buenos Días</strong><br>
+              Meme: <em style="color:var(--body)">"buenos días con café ☕"</em><br><br>
+              Sale el lunes, el miércoles o el sábado. No importa el día.
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7">
+            ✦ Base permanente de cada burbuja<br>
+            ✦ Rellena cuando no hay contenido especial<br>
+            ✦ Da estabilidad al sistema
+          </div>
+        </div>
+
+        <!-- S.LÍMITE -->
+        <div class="lside lside-r">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <div style="width:10px;height:10px;border-radius:50%;background:#FBBF24;flex-shrink:0"></div>
+            <div style="font-size:14px;font-weight:700;color:#fff">S.Límite</div>
+            <span class="bdg bw">Con día asignado</span>
+          </div>
+          <div style="font-size:13px;color:var(--sec);line-height:1.75;margin-bottom:14px">
+            Son memes que tienen <strong style="color:#fff">burbuja + día específico</strong>.<br><br>
+            Solo se activan en ese día exacto. Si no es su día, están dormidos — no se usan. Son el <strong style="color:#fff">contenido contextual</strong>. Le dan frescura al feed.
+          </div>
+          <div style="background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.14);border-radius:8px;padding:12px 14px;margin-bottom:12px">
+            <div style="font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#FBBF24;margin-bottom:6px">Ejemplo</div>
+            <div style="font-size:13px;color:var(--sec);line-height:1.6">
+              Burbuja: <strong style="color:#fff">Buenos Días</strong><br>
+              Meme: <em style="color:var(--body)">"odio los lunes pero buenos días 😩"</em><br><br>
+              <strong style="color:#fff">Solo sale el lunes.</strong> El martes, aunque la burbuja esté activa, este meme no aparece.
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7">
+            ✦ Contenido especial por día de la semana<br>
+            ✦ Hace que el feed se sienta fresco y relevante<br>
+            ✦ Crea momentos de reconocimiento en la audiencia
+          </div>
+        </div>
+      </div>
+
+      <!-- CÓMO TRABAJAN JUNTOS -->
+      <div style="padding:18px 20px;border-top:1px solid var(--div);background:rgba(255,255,255,.012)">
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:14px">¿Cómo trabajan juntos cada vez que toca publicar?</div>
+        <div class="flujo">
+          <div class="fstep" style="background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.14);border-radius:8px 0 0 8px">
+            <div style="font-size:20px;margin-bottom:6px">📅</div>
+            <div style="font-size:12px;font-weight:600;color:#FBBF24;margin-bottom:4px">Paso 1</div>
+            <div style="font-size:12px;color:var(--sec)">¿Hay memes de S.Límite para <strong style="color:#fff">hoy</strong>?</div>
+          </div>
+          <div class="farrow">
+            <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600">
+              <span style="color:#4ADE80">SÍ →</span>
+              <span style="color:#F43F5E">NO ↓</span>
+            </div>
+          </div>
+          <div class="fstep" style="background:rgba(74,222,128,.05);border:1px solid rgba(74,222,128,.14);border-radius:0 8px 8px 0">
+            <div style="font-size:20px;margin-bottom:6px">✅</div>
+            <div style="font-size:12px;font-weight:600;color:#4ADE80;margin-bottom:4px">Usa S.Límite</div>
+            <div style="font-size:12px;color:var(--sec)">Sale el meme especial de ese día</div>
+          </div>
+          <div style="width:16px"></div>
+          <div class="fstep" style="background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.14);border-radius:8px">
+            <div style="font-size:20px;margin-bottom:6px">🔄</div>
+            <div style="font-size:12px;font-weight:600;color:#60A5FA;margin-bottom:4px">Usa Límite</div>
+            <div style="font-size:12px;color:var(--sec)">Sale el contenido base de siempre</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:12px 16px;background:rgba(255,255,255,.02);border-radius:8px;border:1px solid var(--div);font-size:13px;color:var(--sec);line-height:1.7">
+          <strong style="color:#fff">Lo importante:</strong> El S.Límite le da personalidad al día. El Límite garantiza que nunca falte contenido. Si solo tuvieras S.Límite, los días que no son "su día" quedarían vacíos. Si solo tuvieras Límite, el sistema funcionaría pero se sentiría igual todos los días. <strong style="color:#fff">Los dos juntos hacen que funcione bien y se sienta vivo.</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA DE RESUMEN TIPO -->
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:18px">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--div)">
+        <div style="font-size:12px;font-weight:600;color:#fff">Resumen en una tabla</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" style="min-width:500px">
+          <thead><tr>
+            <th>Tipo</th>
+            <th class="c">¿Depende del día?</th>
+            <th>¿Cuándo aparece?</th>
+            <th>Para qué sirve</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><span style="display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:#3B82F6;flex-shrink:0"></span><strong style="color:#fff">Límite</strong></span></td>
+              <td class="c"><span class="bdg bgr">❌ No</span></td>
+              <td style="color:var(--sec)">Siempre disponible, cualquier día</td>
+              <td style="color:var(--sec)">Base del contenido</td>
+            </tr>
+            <tr>
+              <td><span style="display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:#FBBF24;flex-shrink:0"></span><strong style="color:#fff">S.Límite</strong></span></td>
+              <td class="c"><span class="bdg bw">✅ Sí</span></td>
+              <td style="color:var(--sec)">Solo cuando es su día exacto</td>
+              <td style="color:var(--sec)">Frescura y contexto</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TABLA 26 BURBUJAS -->
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--div)">
+        <div style="font-size:14px;font-weight:600;color:#fff">Las 26 burbujas activas</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Ordenadas por flujo del día · Horario CDMX</div>
+      </div>
+      <div style="padding:10px 16px;background:rgba(255,255,255,.01);border-bottom:1px solid var(--div);display:flex;gap:20px;flex-wrap:wrap">
+        <div style="font-size:11px;color:var(--muted);line-height:1.55"><span style="font-family:'JetBrains Mono',monospace;color:#60A5FA;font-weight:600">Límite</span> = cuántos memes sin día específico salen al día (siempre disponibles)</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.55"><span style="font-family:'JetBrains Mono',monospace;color:#FBBF24;font-weight:600">S.Límite</span> = cuántos memes especiales tiene asignados a un día concreto</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" style="min-width:640px">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Color</th>
+              <th>Nombre</th>
+              <th class="c">Empieza</th>
+              <th class="c">Termina</th>
+              <th class="c" style="color:#60A5FA">Límite</th>
+              <th class="c" style="color:#FBBF24">S.Límite</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody id="bub-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- ══════ 03 MEMES ══════ -->
+  <div class="anch" id="mem"></div>
+  <div class="sec">
+    <div class="slbl">03 — Los memes y cuánto duran</div>
+    <div class="stit">¿Cómo se consume el contenido?</div>
+    <div class="sdesc">Cada meme se usa una sola vez y desaparece. No hay repetición. El sistema va consumiendo hacia abajo hasta llegar a cero.</div>
+
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px">¿Cuánto dura un meme?</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.75">Cuando le toca el turno a una burbuja, el sistema toma un meme y ya no vuelve a usarlo nunca.<br><br><strong style="color:#fff">No hay repetición.</strong> Solo consumo hacia abajo hasta llegar a cero.</div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px">¿Qué pasa cuando llega a cero?</div>
+        <div style="font-size:13px;color:var(--sec);line-height:1.75">La burbuja <strong style="color:#fff">desaparece del sistema</strong> hasta que vuelvas a cargar memes.<br><br>En su horario, las otras burbujas activas en ese momento cubren los turnos que ella dejó libres.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:16px">¿Cuánto tiempo dura tu stock? — La lógica sencilla</div>
+      <div class="paso"><div class="pn">1</div><div class="pt"><strong>El sistema elige una sola burbuja cada 5 minutos</strong>Si hay varias activas al mismo tiempo, el turno se reparte entre todas — no todas publican en cada turno, se van alternando.</div></div>
+      <div class="paso"><div class="pn">2</div><div class="pt"><strong>Más burbujas activas = cada una dura más</strong>Si hay 5 burbujas activas en el mismo horario, cada una solo publica 1 de cada 5 turnos. Tus memes se gastan mucho más lento.</div></div>
+      <div class="paso"><div class="pn">3</div><div class="pt"><strong>Menos burbujas = se gastan más rápido</strong>Con solo 1 burbuja activa, ella publica en cada turno. Los memes se agotan en una fracción del tiempo.</div></div>
+      <div class="paso"><div class="pn">4</div><div class="pt"><strong>Ejemplo concreto</strong>Con 30 memes y 5 burbujas activas en el horario → ese stock dura aproximadamente <strong>12 horas y media</strong>. Con las mismas 30 memes y solo 1 burbuja activa → dura apenas <strong>2 horas y media</strong>.</div></div>
+    </div>
+
+    <div class="nota"><span>📌</span><div>Más burbujas compartiendo el horario = cada una dura más. Menos burbujas = se gastan más rápido.</div></div>
+
+    <!-- ESTADOS -->
+    <div style="font-size:13px;font-weight:600;color:#fff;margin:18px 0 12px">¿Cómo saber si el sistema está bien abastecido?</div>
+    <div class="estados">
+      <div class="estado" style="border-color:rgba(74,222,128,.2);background:rgba(74,222,128,.04)">
+        <span class="epip" style="background:#4ADE80"></span>
+        <div><div class="etit" style="color:#4ADE80">ESTABLE</div><div class="edesc" style="color:var(--sec)">6 a 8 burbujas activas al mismo tiempo. Si una se queda sin memes, las demás la cubren sin problema.</div></div>
+      </div>
+      <div class="estado" style="border-color:rgba(59,130,246,.2);background:rgba(59,130,246,.04)">
+        <span class="epip" style="background:#60A5FA"></span>
+        <div><div class="etit" style="color:#60A5FA">NORMAL</div><div class="edesc" style="color:var(--sec)">4 a 5 burbujas activas. Hay margen, pero conviene estar al pendiente del stock.</div></div>
+      </div>
+      <div class="estado" style="border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.04)">
+        <span class="epip" style="background:#FBBF24"></span>
+        <div><div class="etit" style="color:#FBBF24">INESTABLE</div><div class="edesc" style="color:var(--sec)">2 a 3 burbujas activas. Si una se vacía, las demás se consumen más rápido. Hay que reponer pronto.</div></div>
+      </div>
+      <div class="estado" style="border-color:rgba(244,63,94,.2);background:rgba(244,63,94,.04)">
+        <span class="epip" style="background:#F43F5E"></span>
+        <div><div class="etit" style="color:#F43F5E">COLAPSO</div><div class="edesc" style="color:var(--sec)">Solo 1 burbuja activa. Sin nada que la cubra. Si se vacía, ese horario queda en silencio.</div></div>
+      </div>
+    </div>
+
+    <!-- EFECTO CADENA -->
+    <div class="card" style="margin-top:4px">
+      <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:14px">El efecto cadena — por qué una burbuja vacía afecta a todas las demás</div>
+      <div class="cadena">
+        <div class="cs" style="background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.14);border-radius:8px 0 0 8px">
+          <div style="font-size:20px;margin-bottom:6px">📉</div>
+          <div style="font-size:12px;font-weight:600;color:#F43F5E;margin-bottom:4px">Una llega a cero</div>
+          <div style="font-size:11px;color:var(--sec)">Se queda sin memes y desaparece</div>
+        </div>
+        <div class="ca">→</div>
+        <div class="cs" style="background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.12)">
+          <div style="font-size:20px;margin-bottom:6px">👥</div>
+          <div style="font-size:12px;font-weight:600;color:#FBBF24;margin-bottom:4px">Hay una menos</div>
+          <div style="font-size:11px;color:var(--sec)">Las demás tienen menos compañía</div>
+        </div>
+        <div class="ca">→</div>
+        <div class="cs" style="background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.12)">
+          <div style="font-size:20px;margin-bottom:6px">⚡</div>
+          <div style="font-size:12px;font-weight:600;color:#FBBF24;margin-bottom:4px">Publican más seguido</div>
+          <div style="font-size:11px;color:var(--sec)">Sus memes se agotan más rápido</div>
+        </div>
+        <div class="ca">→</div>
+        <div class="cs" style="background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.14);border-radius:0 8px 8px 0">
+          <div style="font-size:20px;margin-bottom:6px">💥</div>
+          <div style="font-size:12px;font-weight:600;color:#F43F5E;margin-bottom:4px">Otra se vacía antes</div>
+          <div style="font-size:11px;color:var(--sec)">Y el ciclo se repite</div>
+        </div>
+      </div>
+      <div class="alt aw" style="margin-top:12px;margin-bottom:0">
+        <span style="font-size:15px;flex-shrink:0">💡</span>
+        <div>Por eso es importante mantener todas las burbujas abastecidas, no solo las que ves en rojo. Cuando muchas se vacían al mismo tiempo, el sistema se acelera y es mucho más difícil de recuperar.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- ══════ 04 REGLAS ══════ -->
+  <div class="anch" id="reg"></div>
+  <div class="sec">
+    <div class="slbl">04 — Reglas finales</div>
+    <div class="stit">Lo que siempre aplica</div>
+    <div class="sdesc">Estas son las reglas que no cambian. Cualquier persona que entre nueva al sistema puede leer esto y entender cómo funciona todo.</div>
+
+    <div class="card">
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt">El sistema se controla <strong>cambiando las cantidades</strong> — los límites de cada burbuja. Nada más.</div></div>
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt"><strong>No hay lógica oculta, no hay prioridades automáticas, no hay azar global.</strong> Todo es cantidad.</div></div>
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt"><strong>Límite</strong> = cuántos memes sin día específico tiene esa burbuja. Siempre disponibles, salen cualquier día.</div></div>
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt"><strong>S.Límite</strong> = cuántos memes especiales tiene esa burbuja, asignados a un día concreto de la semana. Solo salen en su día.</div></div>
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt">El sistema <strong>descuenta el consumo solo cada día</strong>. No hay que hacer nada manualmente.</div></div>
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt">Si una burbuja <strong>llega a cero, desaparece</strong> del sistema hasta que la repongas con más memes.</div></div>
+      <div class="regla-item"><div class="rdot"></div><div class="rtxt"><strong>Mientras más burbujas activas haya en el mismo horario, más dura el inventario de cada una.</strong> Si hay pocas, el consumo se acelera.</div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="padding-top:28px;border-top:1px solid var(--div);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="ptf" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#FDE047"/></linearGradient>
+          <linearGradient id="plf" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#8B5CF6"/></linearGradient>
+          <linearGradient id="prf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#84CC16"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+          <linearGradient id="pblf" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient>
+          <linearGradient id="pbrf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#2563EB"/></linearGradient>
+        </defs>
+        <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#ptf)" transform="rotate(0,32,32)"/>
+        <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#plf)" transform="rotate(-72,32,32)"/>
+        <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#prf)" transform="rotate(72,32,32)"/>
+        <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pblf)" transform="rotate(-144,32,32)"/>
+        <ellipse cx="32" cy="20" rx="8" ry="16" fill="url(#pbrf)" transform="rotate(144,32,32)"/>
+      </svg>
+      <span style="font-size:13px;font-weight:600;color:#fff">Florecita.IA</span>
+      <span style="font-size:12px;color:var(--muted)">Guía del Sistema</span>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">26 burbujas · 288 posts al día</div>
+  </div>
+
+</div><!-- end page -->
+
+<script>
+const BUBBLES=[
+  {nm:"Amanecer",              s:"04:00 AM",e:"07:00 AM",hex:"#FF6B00",lim:25,sl:3, tipo:"normal"},
+  {nm:"Inicio del Día (Gallos)",s:"04:00 AM",e:"04:30 AM",hex:"#FF2E63",lim:2, sl:1, tipo:"especial"},
+  {nm:"Despertando",           s:"05:30 AM",e:"06:30 AM",hex:"#00C853",lim:15,sl:2, tipo:"normal"},
+  {nm:"Buenos Días (Saludos)", s:"06:00 AM",e:"07:00 AM",hex:"#FFD600",lim:2, sl:1, tipo:"especial"},
+  {nm:"Mañana Completa",       s:"07:00 AM",e:"12:00 PM",hex:"#2962FF",lim:10,sl:2, tipo:"completa"},
+  {nm:"Camino al Trabajo",     s:"06:30 AM",e:"08:00 AM",hex:"#D500F9",lim:18,sl:2, tipo:"normal"},
+  {nm:"Entrando",              s:"07:30 AM",e:"08:00 AM",hex:"#00B8D4",lim:10,sl:1, tipo:"normal"},
+  {nm:"Trabajo",               s:"08:00 AM",e:"02:00 PM",hex:"#1B5E20",lim:25,sl:4, tipo:"normal"},
+  {nm:"Media Mañana",          s:"10:00 AM",e:"12:00 PM",hex:"#AA00FF",lim:15,sl:2, tipo:"normal"},
+  {nm:"Tarde Completa",        s:"12:00 PM",e:"06:00 PM",hex:"#FF3D00",lim:10,sl:2, tipo:"completa"},
+  {nm:"Hora de Comida",        s:"12:00 PM",e:"02:00 PM",hex:"#C6FF00",lim:20,sl:3, tipo:"normal"},
+  {nm:"Buenas Tardes",         s:"01:00 PM",e:"03:00 PM",hex:"#FF1744",lim:2, sl:4, tipo:"especial"},
+  {nm:"Primera Tarde",         s:"01:00 PM",e:"03:00 PM",hex:"#00E676",lim:15,sl:2, tipo:"normal"},
+  {nm:"Pausa de la Tarde",     s:"03:00 PM",e:"05:00 PM",hex:"#FF9100",lim:15,sl:2, tipo:"normal"},
+  {nm:"Saliendo",              s:"04:00 PM",e:"06:00 PM",hex:"#651FFF",lim:15,sl:2, tipo:"normal"},
+  {nm:"Regresando",            s:"05:30 PM",e:"07:00 PM",hex:"#00ACC1",lim:12,sl:2, tipo:"normal"},
+  {nm:"Media Tarde",           s:"05:00 PM",e:"06:30 PM",hex:"#F50057",lim:10,sl:1, tipo:"normal"},
+  {nm:"Después Trabajo",       s:"06:00 PM",e:"08:00 PM",hex:"#2E7D32",lim:15,sl:2, tipo:"normal"},
+  {nm:"Atardecer",             s:"06:30 PM",e:"08:00 PM",hex:"#BF360C",lim:12,sl:2, tipo:"normal"},
+  {nm:"Cierre del Día",        s:"08:00 PM",e:"09:00 PM",hex:"#37474F",lim:10,sl:1, tipo:"normal"},
+  {nm:"Noche Completa",        s:"08:00 PM",e:"11:00 PM",hex:"#0D47A1",lim:10,sl:2, tipo:"completa"},
+  {nm:"Buenas Noches",         s:"08:00 PM",e:"09:00 PM",hex:"#311B92",lim:2, sl:1, tipo:"especial"},
+  {nm:"Preparándome para Dormir",s:"09:00 PM",e:"10:00 PM",hex:"#004D40",lim:15,sl:2,tipo:"normal"},
+  {nm:"Noche Avanzada",        s:"10:00 PM",e:"11:59 PM",hex:"#1A237E",lim:15,sl:2, tipo:"normal"},
+  {nm:"Madrugada",             s:"12:01 AM",e:"04:00 AM",hex:"#263238",lim:36,sl:5, tipo:"normal"},
+  {nm:"Últimas Horas de Desvelo",s:"03:00 AM",e:"04:00 AM",hex:"#455A64",lim:12,sl:2,tipo:"normal"},
+];
+
+const tipoBadge={
+  normal:  '<span class="bdg bb">Normal</span>',
+  completa:'<span class="bdg bg">Completa</span>',
+  especial:'<span class="bdg bp">Especial</span>',
+};
+const dark=["#263238","#455A64","#1A237E","#0D47A1","#311B92","#004D40","#1B5E20","#37474F"];
+
+const tbody=document.getElementById("bub-tbody");
+BUBBLES.forEach((b,i)=>{
+  const sw=dark.includes(b.hex)?"rgba(255,255,255,.2)":"rgba(255,255,255,.08)";
+  tbody.innerHTML+=`<tr>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#475569">${String(i+1).padStart(2,'0')}</td>
+    <td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${b.hex};vertical-align:middle;border:1px solid ${sw}"></span></td>
+    <td style="font-weight:500;color:#F0F4FF;font-size:13px;white-space:nowrap">${b.nm}</td>
+    <td style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#94A3B8;white-space:nowrap">${b.s}</td>
+    <td style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#94A3B8;white-space:nowrap">${b.e}</td>
+    <td style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:#60A5FA">${b.lim}</td>
+    <td style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:#FBBF24">${b.sl}</td>
+    <td>${tipoBadge[b.tipo]}</td>
+  </tr>`;
+});
+</script>
+</body>
+</html>
